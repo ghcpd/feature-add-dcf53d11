@@ -410,10 +410,6 @@ class MemcachedBytecodeCache(BytecodeCache):
     This bytecode cache does not support clearing of used items in the cache.
     The clear method is a no-operation function.
 
-    .. versionchanged:: 3.2
-       The default prefix now includes the bytecode format version to
-       automatically invalidate cached entries when the format changes.
-
     .. versionadded:: 2.7
        Added support for ignoring memcache errors through the
        `ignore_memcache_errors` parameter.
@@ -432,19 +428,9 @@ class MemcachedBytecodeCache(BytecodeCache):
         self.timeout = timeout
         self.ignore_memcache_errors = ignore_memcache_errors
 
-    @property
-    def _effective_prefix(self) -> str:
-        """Return the key prefix with the bytecode version appended.
-
-        This ensures that cached bytecode from a different format version
-        is never loaded, even if the underlying cache store is shared
-        across Jinja2 upgrades.
-        """
-        return f"{self.prefix}v{bc_version}/"
-
     def load_bytecode(self, bucket: Bucket) -> None:
         try:
-            code = self.client.get(self._effective_prefix + bucket.key)
+            code = self.client.get(self.prefix + bucket.key)
         except Exception:
             if not self.ignore_memcache_errors:
                 raise
@@ -453,7 +439,7 @@ class MemcachedBytecodeCache(BytecodeCache):
                 bucket.bytecode_from_string(code)
 
     def dump_bytecode(self, bucket: Bucket) -> None:
-        key = self._effective_prefix + bucket.key
+        key = self.prefix + bucket.key
         value = bucket.bytecode_to_string()
 
         try:
