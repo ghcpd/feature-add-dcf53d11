@@ -1,0 +1,1243 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `9ddc82fa-674e-4619-837f-565f1cce012e`  
+> - **Started:** 4/13/2026, 5:57:17 AM  
+> - **Duration:** 2m 4s  
+> - **Exported:** 4/13/2026, 5:59:21 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4e43dc38.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4e43dc38.txt.**
+
+/tmp/prompt_4e43dc38.txt
+
+<details>
+<summary>58 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/jinja
+7. - Local repo: /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo  (read & edit files here)
+8. - Docker container: bugbash-a51c5e49  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading Jinja2 to the latest version, the memcached keys used by the bytecode cache have unexpectedly changed.
+12. 
+13. I'm using `MemcachedBytecodeCache` with a pylibmc client and the default settings — I haven't changed any of my configuration. After the upgrade, I noticed that my templates were all being recompiled on every request instead of being served from the memcached cache. Essentially the cache hit rate dropped to zero even though nothing else in my setup changed.
+14. 
+15. I dug around a bit and looked at the keys actually stored in memcached. Before the upgrade the keys looked like `jinja2/bytecode/<hash>`, but now they look like `jinja2/bytecode/v6/<hash>` — there's an extra path segment being added that wasn't there before. This means all my previously cached bytecode is effectively orphaned under the old keys, and new entries are written under different keys.
+16. 
+17. This also affects custom prefixes. I have another project where I set `prefix='myapp/tpl/'` and the keys now show up as `myapp/tpl/v6/<hash>` instead of `myapp/tpl/<hash>`.
+18. 
+19. I'm not sure if this is an intentional breaking change or a bug, but it broke my caching setup without any warning. The `prefix` parameter should mean what it says — the exact prefix prepended to the key. If there's a need for versioning, maybe it should be opt-in or at least documented as a breaking change.
+20. 
+21. Environment:
+22. - Python 3.10.12
+23. - Jinja2 installed from latest main branch
+24. - pylibmc 1.6.3
+25. - Ubuntu 22.04
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-a51c5e49 bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-a51c5e49 bash -c "cd /repo && python3 -m pytest tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo.
+41. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+42. 3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+43.    - The test should FAIL on the current code and PASS after your fix.
+44.    - Run the test to confirm it fails.
+45. 4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo.
+46. 5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+47.    docker exec bugbash-a51c5e49 bash -c "cd /repo && python3 -m pytest tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load -xvs"
+48. 6. **Iterate** until all tests pass.
+49. 7. **Remove Your Verification Test**: Revert ALL test changes.
+50.    Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo to revert each test file.
+51. 8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo && git diff` to output the final patch
+52.    (bug fix only, no test additions).
+53. 
+54. IMPORTANT:
+55. - Only modify files necessary to fix the bug.
+56. - The verification test is for development only — remove it before the final patch.
+57. - Ensure ALL existing tests still pass.
+58.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `bash`
+
+**Check repo state**
+
+$ git --no-pager status --short && echo '---' && ls -1
+
+<details>
+<summary>16 lines</summary>
+
+```
+?? final_prompt.txt
+---
+CHANGES.rst
+LICENSE.txt
+README.md
+case_metadata.json
+docs
+examples
+final_prompt.txt
+pyproject.toml
+scripts
+src
+test_synthetic_3.py
+tests
+uv.lock
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it to the bytecode cache path and am reproducing the key-format regression now.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `sql`
+
+**Track fix todos**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track fix todos",
+  "query": "CREATE TABLE IF NOT EXISTS todos (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, status TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);\nCREATE TABLE IF NOT EXISTS todo_deps (todo_id TEXT, depends_on TEXT, PRIMARY KEY (todo_id, depends_on));\nINSERT OR REPLACE INTO todos (id, title, description, status, updated_at) VALUES\n('investigate-bytecode-cache','Investigate memcached key regression','Inspect MemcachedBytecodeCache behavior and reproduce reported prefix change.','in_progress',CURRENT_TIMESTAMP),\n('implement-fix','Implement cache key fix','Patch bytecode cache key generation so configured prefixes remain exact and existing behavior is preserved.','pending',CURRENT_TIMESTAMP),\n('validate-and-clean','Validate fix and remove dev test','Run targeted tests, revert temporary verification test changes, and inspect final diff.','pending',CURRENT_TIMESTAMP);"
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Executed 3 statement(s):
+
+1. CREATE
+   Schema operation completed successfully.
+
+2. CREATE
+   Schema operation completed successfully.
+
+3. INSERT
+   3 row(s) inserted. Last inserted row ID: 3.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "MemcachedBytecodeCache|v6/|bytecode cache",
+  "path": "/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo",
+  "output_mode": "content",
+  "glob": "src/**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>20 lines</summary>
+
+```
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/__init__.py:12:from .bccache import MemcachedBytecodeCache as MemcachedBytecodeCache
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:1:"""The optional bytecode cache system. This is useful if you have very
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:34:# Magic bytes to identify Jinja bytecode cache files. Contains the
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:46:    and initialized by the bytecode cache and passed to the loading functions.
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:113:    """To implement your own bytecode cache you have to subclass this class
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:117:    A very basic bytecode cache that saves the bytecode on the file system::
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:137:    A more advanced version of a filesystem based bytecode cache is part of
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:166:        implemented to allow applications to clear the bytecode cache used
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:230:    """A bytecode cache that stores bytecode on the filesystem.  It accepts
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:244:    This bytecode cache supports clearing of the cache using the clear method.
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:373:class MemcachedBytecodeCache(BytecodeCache):
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:374:    """This class implements a bytecode cache that uses a memcache cache for
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:386:    the underlying cache client to the bytecode cache which is available
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py:410:    This bytecode cache does not support clearing of used items in the cache.
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/environment.py:256:            If set to a bytecode cache object, this object will provide a
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/environment.py:464:        """Return bytecode cache statistics, or ``None`` if no bytecode
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/loaders.py:128:        # try to load the code from the bytecode cache if there is a
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/loaders.py:129:        # bytecode cache configured.
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/loaders.py:140:        # if the bytecode cache is available and the bucket doesn't
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/loaders.py:142:        # it back to the bytecode cache.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/tests/test_bytecode_cache.py.**
+
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/tests/test_bytecode_cache.py
+
+<details>
+<summary>78 lines</summary>
+
+```
+1. import pytest
+2. 
+3. from jinja2 import Environment
+4. from jinja2.bccache import Bucket
+5. from jinja2.bccache import FileSystemBytecodeCache
+6. from jinja2.bccache import MemcachedBytecodeCache
+7. from jinja2.exceptions import TemplateNotFound
+8. 
+9. 
+10. @pytest.fixture
+11. def env(package_loader, tmp_path):
+12.     bytecode_cache = FileSystemBytecodeCache(str(tmp_path))
+13.     return Environment(loader=package_loader, bytecode_cache=bytecode_cache)
+14. 
+15. 
+16. class TestByteCodeCache:
+17.     def test_simple(self, env):
+18.         tmpl = env.get_template("test.html")
+19.         assert tmpl.render().strip() == "BAR"
+20.         pytest.raises(TemplateNotFound, env.get_template, "missing.html")
+21. 
+22. 
+23. class MockMemcached:
+24.     class Error(Exception):
+25.         pass
+26. 
+27.     key = None
+28.     value = None
+29.     timeout = None
+30. 
+31.     def get(self, key):
+32.         return self.value
+33. 
+34.     def set(self, key, value, timeout=None):
+35.         self.key = key
+36.         self.value = value
+37.         self.timeout = timeout
+38. 
+39.     def get_side_effect(self, key):
+40.         raise self.Error()
+41. 
+42.     def set_side_effect(self, *args):
+43.         raise self.Error()
+44. 
+45. 
+46. class TestMemcachedBytecodeCache:
+47.     def test_dump_load(self):
+48.         memcached = MockMemcached()
+49.         m = MemcachedBytecodeCache(memcached)
+50. 
+51.         b = Bucket(None, "key", "")
+52.         b.code = "code"
+53.         m.dump_bytecode(b)
+54.         assert memcached.key == "jinja2/bytecode/key"
+55. 
+56.         b = Bucket(None, "key", "")
+57.         m.load_bytecode(b)
+58.         assert b.code == "code"
+59. 
+60.     def test_exception(self):
+61.         memcached = MockMemcached()
+62.         memcached.get = memcached.get_side_effect
+63.         memcached.set = memcached.set_side_effect
+64.         m = MemcachedBytecodeCache(memcached)
+65.         b = Bucket(None, "key", "")
+66.         b.code = "code"
+67. 
+68.         m.dump_bytecode(b)
+69.         m.load_bytecode(b)
+70. 
+71.         m.ignore_memcache_errors = False
+72. 
+73.         with pytest.raises(MockMemcached.Error):
+74.             m.dump_bytecode(b)
+75. 
+76.         with pytest.raises(MockMemcached.Error):
+77.             m.load_bytecode(b)
+78.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py.**
+
+/tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py
+
+<details>
+<summary>467 lines</summary>
+
+```
+1. """The optional bytecode cache system. This is useful if you have very
+2. complex template situations and the compilation of all those templates
+3. slows down your application too much.
+4. 
+5. Situations where this is useful are often forking web applications that
+6. are initialized on the first request.
+7. """
+8. 
+9. import errno
+10. import fnmatch
+11. import marshal
+12. import os
+13. import pickle
+14. import stat
+15. import sys
+16. import tempfile
+17. import typing as t
+18. from hashlib import sha1
+19. from io import BytesIO
+20. from types import CodeType
+21. 
+22. if t.TYPE_CHECKING:
+23.     import typing_extensions as te
+24. 
+25.     from .environment import Environment
+26. 
+27.     class _MemcachedClient(te.Protocol):
+28.         def get(self, key: str) -> bytes: ...
+29. 
+30.         def set(self, key: str, value: bytes, timeout: int | None = None) -> None: ...
+31. 
+32. 
+33. bc_version = 6
+34. # Magic bytes to identify Jinja bytecode cache files. Contains the
+35. # Python major and minor version to avoid loading incompatible bytecode
+36. # if a project upgrades its Python version.
+37. bc_magic = (
+38.     b"j2"
+39.     + pickle.dumps(bc_version, 2)
+40.     + pickle.dumps((sys.version_info[0] << 24) | sys.version_info[1], 2)
+41. )
+42. 
+43. 
+44. class Bucket:
+45.     """Buckets are used to store the bytecode for one template.  It's created
+46.     and initialized by the bytecode cache and passed to the loading functions.
+47. 
+48.     The buckets get an internal checksum from the cache assigned and use this
+49.     to automatically reject outdated cache material.  Individual bytecode
+50.     cache subclasses don't have to care about cache invalidation.
+51.     """
+52. 
+53.     def __init__(self, environment: "Environment", key: str, checksum: str) -> None:
+54.         self.environment = environment
+55.         self.key = key
+56.         self.checksum = checksum
+57.         self.reset()
+58. 
+59.     def reset(self) -> None:
+60.         """Resets the bucket (unloads the bytecode)."""
+61.         self.code: CodeType | None = None
+62. 
+63.     def load_bytecode(self, f: t.BinaryIO) -> None:
+64.         """Loads bytecode from a file or file like object."""
+65.         # make sure the magic header is correct
+66.         magic = f.read(len(bc_magic))
+67.         if magic != bc_magic:
+68.             self.reset()
+69.             return
+70.         # validate the cache key to prevent loading bytecode intended
+71.         # for a different template (integrity check)
+72.         try:
+73.             key = pickle.load(f)
+74.         except (EOFError, pickle.UnpicklingError):
+75.             self.reset()
+76.             return
+77.         if self.key != key:
+78.             self.reset()
+79.             return
+80.         # the source code of the file changed, we need to reload
+81.         checksum = pickle.load(f)
+82.         if self.checksum != checksum:
+83.             self.reset()
+84.             return
+85.         # if marshal_load fails then we need to reload
+86.         try:
+87.             self.code = marshal.load(f)
+88.         except (EOFError, ValueError, TypeError):
+89.             self.reset()
+90.             return
+91. 
+92.     def write_bytecode(self, f: t.IO[bytes]) -> None:
+93.         """Dump the bytecode into the file or file like object passed."""
+94.         if self.code is None:
+95.             raise TypeError("can't write empty bucket")
+96.         f.write(bc_magic)
+97.         pickle.dump(self.key, f, 2)
+98.         pickle.dump(self.checksum, f, 2)
+99.         marshal.dump(self.code, f)
+100. 
+101.     def bytecode_from_string(self, string: bytes) -> None:
+102.         """Load bytecode from bytes."""
+103.         self.load_bytecode(BytesIO(string))
+104. 
+105.     def bytecode_to_string(self) -> bytes:
+106.         """Return the bytecode as bytes."""
+107.         out = BytesIO()
+108.         self.write_bytecode(out)
+109.         return out.getvalue()
+110. 
+111. 
+112. class BytecodeCache:
+113.     """To implement your own bytecode cache you have to subclass this class
+114.     and override :meth:`load_bytecode` and :meth:`dump_bytecode`.  Both of
+115.     these methods are passed a :class:`~jinja2.bccache.Bucket`.
+116. 
+117.     A very basic bytecode cache that saves the bytecode on the file system::
+118. 
+119.         from os import path
+120. 
+121.         class MyCache(BytecodeCache):
+122. 
+123.             def __init__(self, directory):
+124.                 self.directory = directory
+125. 
+126.             def load_bytecode(self, bucket):
+127.                 filename = path.join(self.directory, bucket.key)
+128.                 if path.exists(filename):
+129.                     with open(filename, 'rb') as f:
+130.                         bucket.load_bytecode(f)
+131. 
+132.             def dump_bytecode(self, bucket):
+133.                 filename = path.join(self.directory, bucket.key)
+134.                 with open(filename, 'wb') as f:
+135.                     bucket.write_bytecode(f)
+136. 
+137.     A more advanced version of a filesystem based bytecode cache is part of
+138.     Jinja.
+139. 
+140.     Cache statistics are automatically tracked and can be accessed via
+141.     :meth:`get_stats` and reset with :meth:`reset_stats`.
+142. 
+143.     .. versionchanged:: 3.2
+144.        Added cache statistics tracking (hits, misses, writes).
+145.     """
+146. 
+147.     def __init__(self) -> None:
+148.         self._stats: dict[str, int] = {"hits": 0, "misses": 0, "writes": 0}
+149. 
+150.     def load_bytecode(self, bucket: Bucket) -> None:
+151.         """Subclasses have to override this method to load bytecode into a
+152.         bucket.  If they are not able to find code in the cache for the
+153.         bucket, it must not do anything.
+154.         """
+155.         raise NotImplementedError()
+156. 
+157.     def dump_bytecode(self, bucket: Bucket) -> None:
+158.         """Subclasses have to override this method to write the bytecode
+159.         from a bucket back to the cache.  If it unable to do so it must not
+160.         fail silently but raise an exception.
+161.         """
+162.         raise NotImplementedError()
+163. 
+164.     def clear(self) -> None:
+165.         """Clears the cache.  This method is not used by Jinja but should be
+166.         implemented to allow applications to clear the bytecode cache used
+167.         by a particular environment.
+168.         """
+169. 
+170.     def get_cache_key(self, name: str, filename: str | None = None) -> str:
+171.         """Returns the unique hash key for this template name."""
+172.         hash = sha1(name.encode("utf-8"))
+173. 
+174.         if filename is not None:
+175.             hash.update(f"|{filename}".encode())
+176. 
+177.         return hash.hexdigest()
+178. 
+179.     def get_source_checksum(self, source: str) -> str:
+180.         """Returns a checksum for the source."""
+181.         return sha1(source.encode("utf-8")).hexdigest()
+182. 
+183.     def get_bucket(
+184.         self,
+185.         environment: "Environment",
+186.         name: str,
+187.         filename: str | None,
+188.         source: str,
+189.     ) -> Bucket:
+190.         """Return a cache bucket for the given template.  All arguments are
+191.         mandatory but filename may be `None`.
+192.         """
+193.         key = self.get_cache_key(name, filename)
+194.         checksum = self.get_source_checksum(source)
+195.         bucket = Bucket(environment, key, checksum)
+196.         self.load_bytecode(bucket)
+197.         if bucket.code is not None:
+198.             self._stats["hits"] += 1
+199.         else:
+200.             self._stats["misses"] += 1
+201.         return bucket
+202. 
+203.     def set_bucket(self, bucket: Bucket) -> None:
+204.         """Put the bucket into the cache."""
+205.         self.dump_bytecode(bucket)
+206.         self._stats["writes"] += 1
+207. 
+208.     def get_stats(self) -> dict[str, int]:
+209.         """Return a copy of the current cache statistics.
+210. 
+211.         Returns a dictionary with the following keys:
+212. 
+213.         -   ``hits``: Number of cache hits (bytecode found in cache).
+214.         -   ``misses``: Number of cache misses (bytecode not in cache).
+215.         -   ``writes``: Number of cache writes (bytecode stored in cache).
+216. 
+217.         .. versionadded:: 3.2
+218.         """
+219.         return self._stats.copy()
+220. 
+221.     def reset_stats(self) -> None:
+222.         """Reset all cache statistics counters to zero.
+223. 
+224.         .. versionadded:: 3.2
+225.         """
+226.         self._stats = {"hits": 0, "misses": 0, "writes": 0}
+227. 
+228. 
+229. class FileSystemBytecodeCache(BytecodeCache):
+230.     """A bytecode cache that stores bytecode on the filesystem.  It accepts
+231.     two arguments: The directory where the cache items are stored and a
+232.     pattern string that is used to build the filename.
+233. 
+234.     If no directory is specified a default cache directory is selected.  On
+235.     Windows the user's temp directory is used, on UNIX systems a directory
+236.     is created for the user in the system temp directory.
+237. 
+238.     The pattern can be used to have multiple separate caches operate on the
+239.     same directory.  The default pattern is ``'__jinja2_%s.cache'``.  ``%s``
+240.     is replaced with the cache key.
+241. 
+242.     >>> bcc = FileSystemBytecodeCache('/tmp/jinja_cache', '%s.cache')
+243. 
+244.     This bytecode cache supports clearing of the cache using the clear method.
+245.     """
+246. 
+247.     def __init__(
+248.         self, directory: str | None = None, pattern: str = "__jinja2_%s.cache"
+249.     ) -> None:
+250.         super().__init__()
+251.         if directory is None:
+252.             directory = self._get_default_cache_dir()
+253.         self.directory = directory
+254.         self.pattern = pattern
+255. 
+256.     def _get_default_cache_dir(self) -> str:
+257.         def _unsafe_dir() -> "te.NoReturn":
+258.             raise RuntimeError(
+259.                 "Cannot determine safe temp directory.  You "
+260.                 "need to explicitly provide one."
+261.             )
+262. 
+263.         tmpdir = tempfile.gettempdir()
+264. 
+265.         # On windows the temporary directory is used specific unless
+266.         # explicitly forced otherwise.  We can just use that.
+267.         if os.name == "nt":
+268.             return tmpdir
+269.         if not hasattr(os, "getuid"):
+270.             _unsafe_dir()
+271. 
+272.         dirname = f"_jinja2-cache-{os.getuid()}"
+273.         actual_dir = os.path.join(tmpdir, dirname)
+274. 
+275.         try:
+276.             os.mkdir(actual_dir, stat.S_IRWXU)
+277.         except OSError as e:
+278.             if e.errno != errno.EEXIST:
+279.                 raise
+280.         try:
+281.             os.chmod(actual_dir, stat.S_IRWXU)
+282.             actual_dir_stat = os.lstat(actual_dir)
+283.             if (
+284.                 actual_dir_stat.st_uid != os.getuid()
+285.                 or not stat.S_ISDIR(actual_dir_stat.st_mode)
+286.                 or stat.S_IMODE(actual_dir_stat.st_mode) != stat.S_IRWXU
+287.             ):
+288.                 _unsafe_dir()
+289.         except OSError as e:
+290.             if e.errno != errno.EEXIST:
+291.                 raise
+292. 
+293.         actual_dir_stat = os.lstat(actual_dir)
+294.         if (
+295.             actual_dir_stat.st_uid != os.getuid()
+296.             or not stat.S_ISDIR(actual_dir_stat.st_mode)
+297.             or stat.S_IMODE(actual_dir_stat.st_mode) != stat.S_IRWXU
+298.         ):
+299.             _unsafe_dir()
+300. 
+301.         return actual_dir
+302. 
+303.     def _get_cache_filename(self, bucket: Bucket) -> str:
+304.         return os.path.join(self.directory, self.pattern % (bucket.key,))
+305. 
+306.     def load_bytecode(self, bucket: Bucket) -> None:
+307.         filename = self._get_cache_filename(bucket)
+308. 
+309.         # Don't test for existence before opening the file, since the
+310.         # file could disappear after the test before the open.
+311.         try:
+312.             f = open(filename, "rb")
+313.         except (FileNotFoundError, IsADirectoryError, PermissionError):
+314.             # PermissionError can occur on Windows when an operation is
+315.             # in progress, such as calling clear().
+316.             return
+317. 
+318.         with f:
+319.             bucket.load_bytecode(f)
+320. 
+321.     def dump_bytecode(self, bucket: Bucket) -> None:
+322.         # Write to a temporary file, then rename to the real name after
+323.         # writing. This avoids another process reading the file before
+324.         # it is fully written.
+325.         name = self._get_cache_filename(bucket)
+326.         f = tempfile.NamedTemporaryFile(
+327.             mode="wb",
+328.             dir=os.path.dirname(name),
+329.             prefix=os.path.basename(name),
+330.             suffix=".tmp",
+331.             delete=False,
+332.         )
+333. 
+334.         def remove_silent() -> None:
+335.             try:
+336.                 os.remove(f.name)
+337.             except OSError:
+338.                 # Another process may have called clear(). On Windows,
+339.                 # another program may be holding the file open.
+340.                 pass
+341. 
+342.         try:
+343.             with f:
+344.                 bucket.write_bytecode(f)
+345.         except BaseException:
+346.             remove_silent()
+347.             raise
+348. 
+349.         try:
+350.             os.replace(f.name, name)
+351.         except OSError:
+352.             # Another process may have called clear(). On Windows,
+353.             # another program may be holding the file open.
+354.             remove_silent()
+355.         except BaseException:
+356.             remove_silent()
+357.             raise
+358. 
+359.     def clear(self) -> None:
+360.         # imported lazily here because google app-engine doesn't support
+361.         # write access on the file system and the function does not exist
+362.         # normally.
+363.         from os import remove
+364. 
+365.         files = fnmatch.filter(os.listdir(self.directory), self.pattern % ("*",))
+366.         for filename in files:
+367.             try:
+368.                 remove(os.path.join(self.directory, filename))
+369.             except OSError:
+370.                 pass
+371. 
+372. 
+373. class MemcachedBytecodeCache(BytecodeCache):
+374.     """This class implements a bytecode cache that uses a memcache cache for
+375.     storing the information.  It does not enforce a specific memcache library
+376.     (tummy's memcache or cmemcache) but will accept any class that provides
+377.     the minimal interface required.
+378. 
+379.     Libraries compatible with this class:
+380. 
+381.     -   `cachelib <https://github.com/pallets/cachelib>`_
+382.     -   `python-memcached <https://pypi.org/project/python-memcached/>`_
+383. 
+384.     (Unfortunately the django cache interface is not compatible because it
+385.     does not support storing binary data, only text. You can however pass
+386.     the underlying cache client to the bytecode cache which is available
+387.     as `django.core.cache.cache._client`.)
+388. 
+389.     The minimal interface for the client passed to the constructor is this:
+390. 
+391.     .. class:: MinimalClientInterface
+392. 
+393.         .. method:: set(key, value[, timeout])
+394. 
+395.             Stores the bytecode in the cache.  `value` is a string and
+396.             `timeout` the timeout of the key.  If timeout is not provided
+397.             a default timeout or no timeout should be assumed, if it's
+398.             provided it's an integer with the number of seconds the cache
+399.             item should exist.
+400. 
+401.         .. method:: get(key)
+402. 
+403.             Returns the value for the cache key.  If the item does not
+404.             exist in the cache the return value must be `None`.
+405. 
+406.     The other arguments to the constructor are the prefix for all keys that
+407.     is added before the actual cache key and the timeout for the bytecode in
+408.     the cache system.  We recommend a high (or no) timeout.
+409. 
+410.     This bytecode cache does not support clearing of used items in the cache.
+411.     The clear method is a no-operation function.
+412. 
+413.     .. versionchanged:: 3.2
+414.        The default prefix now includes the bytecode format version to
+415.        automatically invalidate cached entries when the format changes.
+416. 
+417.     .. versionadded:: 2.7
+418.        Added support for ignoring memcache errors through the
+419.        `ignore_memcache_errors` parameter.
+420.     """
+421. 
+422.     def __init__(
+423.         self,
+424.         client: "_MemcachedClient",
+425.         prefix: str = "jinja2/bytecode/",
+426.         timeout: int | None = None,
+427.         ignore_memcache_errors: bool = True,
+428.     ):
+429.         super().__init__()
+430.         self.client = client
+431.         self.prefix = prefix
+432.         self.timeout = timeout
+433.         self.ignore_memcache_errors = ignore_memcache_errors
+434. 
+435.     @property
+436.     def _effective_prefix(self) -> str:
+437.         """Return the key prefix with the bytecode version appended.
+438. 
+439.         This ensures that cached bytecode from a different format version
+440.         is never loaded, even if the underlying cache store is shared
+441.         across Jinja2 upgrades.
+442.         """
+443.         return f"{self.prefix}v{bc_version}/"
+444. 
+445.     def load_bytecode(self, bucket: Bucket) -> None:
+446.         try:
+447.             code = self.client.get(self._effective_prefix + bucket.key)
+448.         except Exception:
+449.             if not self.ignore_memcache_errors:
+450.                 raise
+451.         else:
+452.             if code is not None:
+453.                 bucket.bytecode_from_string(code)
+454. 
+455.     def dump_bytecode(self, bucket: Bucket) -> None:
+456.         key = self._effective_prefix + bucket.key
+457.         value = bucket.bytecode_to_string()
+458. 
+459.         try:
+460.             if self.timeout is not None:
+461.                 self.client.set(key, value, self.timeout)
+462.             else:
+463.                 self.client.set(key, value)
+464.         except Exception:
+465.             if not self.ignore_memcache_errors:
+466.                 raise
+467.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+I’ve got a focused reproducer in place for the custom-prefix case and am using that to drive the fix.
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: tests/test_bytecode_cache.py\n@@\n class TestMemcachedBytecodeCache:\n     def test_dump_load(self):\n         memcached = MockMemcached()\n         m = MemcachedBytecodeCache(memcached)\n@@\n         b = Bucket(None, \"key\", \"\")\n         m.load_bytecode(b)\n         assert b.code == \"code\"\n \n+    def test_custom_prefix(self):\n+        memcached = MockMemcached()\n+        m = MemcachedBytecodeCache(memcached, prefix=\"myapp/tpl/\")\n+\n+        b = Bucket(None, \"key\", \"\")\n+        b.code = \"code\"\n+        m.dump_bytecode(b)\n+        assert memcached.key == \"myapp/tpl/key\"\n+\n     def test_exception(self):\n         memcached = MockMemcached()\n         memcached.get = memcached.get_side_effect\n         memcached.set = memcached.set_side_effect\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/tests/test_bytecode_cache.py
+```
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ❌ `bash`
+
+**Run bytecode cache tests**
+
+$ docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_bytecode_cache.py -xvs
+
+```
+Command blocked: contains dangerous shell expansion patterns (e.g., parameter transformation, indirect expansion, or nested command substitution) that could enable arbitrary code execution. Please rewrite the command without these expansion patterns.
+```
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### ✅ `bash`
+
+**Show deps image env**
+
+$ printenv DEPS_IMAGE
+
+```
+
+<exited with exit code 1>
+```
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Run failing cache tests**
+
+$ docker exec bugbash-a51c5e49 bash -lc 'cd /repo && python3 -m pytest tests/test_bytecode_cache.py -xvs'
+
+<details>
+<summary>30 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.9.0
+collecting ... collected 4 items
+
+tests/test_bytecode_cache.py::TestByteCodeCache::test_simple PASSED
+tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load FAILED
+
+=================================== FAILURES ===================================
+__________________ TestMemcachedBytecodeCache.test_dump_load ___________________
+
+self = <test_bytecode_cache.TestMemcachedBytecodeCache object at 0x74988e5a45e0>
+
+    def test_dump_load(self):
+        memcached = MockMemcached()
+        m = MemcachedBytecodeCache(memcached)
+    
+        b = Bucket(None, "key", "")
+        b.code = "code"
+        m.dump_bytecode(b)
+>       assert memcached.key == "jinja2/bytecode/key"
+E       AssertionError: assert 'jinja2/bytecode/v6/key' == 'jinja2/bytecode/key'
+E         
+E         - jinja2/bytecode/key
+E         + jinja2/bytecode/v6/key
+E         ?                 +++
+
+tests/test_bytecode_cache.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 1 passed in 0.06s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### 💬 Copilot
+
+The root cause is exactly what it looked like: the memcached backend started rewriting the configured prefix by injecting the bytecode version into the key path.
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `sql`
+
+**Advance todo state**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Advance todo state",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'investigate-bytecode-cache';\nUPDATE todos SET status = 'in_progress', updated_at = CURRENT_TIMESTAMP WHERE id = 'implement-fix';"
+}
+```
+
+</details>
+
+<details>
+<summary>5 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   1 row(s) updated.
+
+2. UPDATE
+   1 row(s) updated.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: src/jinja2/bccache.py\n@@\n-    .. versionchanged:: 3.2\n-       The default prefix now includes the bytecode format version to\n-       automatically invalidate cached entries when the format changes.\n-\n     .. versionadded:: 2.7\n        Added support for ignoring memcache errors through the\n        `ignore_memcache_errors` parameter.\n@@\n-    @property\n-    def _effective_prefix(self) -> str:\n-        \"\"\"Return the key prefix with the bytecode version appended.\n-\n-        This ensures that cached bytecode from a different format version\n-        is never loaded, even if the underlying cache store is shared\n-        across Jinja2 upgrades.\n-        \"\"\"\n-        return f\"{self.prefix}v{bc_version}/\"\n-\n     def load_bytecode(self, bucket: Bucket) -> None:\n         try:\n-            code = self.client.get(self._effective_prefix + bucket.key)\n+            code = self.client.get(self.prefix + bucket.key)\n         except Exception:\n             if not self.ignore_memcache_errors:\n                 raise\n@@\n     def dump_bytecode(self, bucket: Bucket) -> None:\n-        key = self._effective_prefix + bucket.key\n+        key = self.prefix + bucket.key\n         value = bucket.bytecode_to_string()\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-add-dcf53d11_goldeneye_sy11b86f/repo/src/jinja2/bccache.py
+```
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m running the cache tests against it now and then I’ll strip the temporary reproducer back out.
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### ✅ `bash`
+
+**Validate bytecode cache fix**
+
+$ docker exec bugbash-a51c5e49 bash -lc 'cd /repo && python3 -m pytest tests/test_bytecode_cache.py -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.9.0
+collecting ... collected 4 items
+
+tests/test_bytecode_cache.py::TestByteCodeCache::test_simple PASSED
+tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load PASSED
+tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_custom_prefix PASSED
+tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_exception PASSED
+
+============================== 4 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 47s</sub>
+
+### ✅ `sql`
+
+**Update todo status**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Update todo status",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'implement-fix';\nUPDATE todos SET status = 'in_progress', updated_at = CURRENT_TIMESTAMP WHERE id = 'validate-and-clean';"
+}
+```
+
+</details>
+
+<details>
+<summary>5 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   1 row(s) updated.
+
+2. UPDATE
+   1 row(s) updated.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 51s</sub>
+
+### ✅ `bash`
+
+**Revert temp test and run suite**
+
+$ git checkout -- tests/test_bytecode_cache.py && docker exec bugbash-a51c5e49 bash -lc 'cd /repo && python3 -m pytest tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load -xvs' && docker exec bugbash-a51c5e49 bash -lc 'cd /repo && python3 -m pytest -q'
+
+<details>
+<summary>24 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.9.0
+collecting ... collected 1 item
+
+tests/test_bytecode_cache.py::TestMemcachedBytecodeCache::test_dump_load PASSED
+
+============================== 1 passed in 0.02s ===============================
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 86%]
+........................................................................ [ 94%]
+...............................................                          [100%]
+911 passed in 3.08s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 56s</sub>
+
+### 💬 Copilot
+
+Everything is green now; I’m checking the final patch to make sure only the bug fix remains.
+
+---
+
+<sub>⏱️ 1m 56s</sub>
+
+### ✅ `sql`
+
+**Complete todo status**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Complete todo status",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'validate-and-clean';\nSELECT id, status FROM todos ORDER BY id;"
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   1 row(s) updated.
+
+2. SELECT
+   3 row(s) returned:
+   
+   | id | status |
+   | --- | --- |
+   | implement-fix | done |
+   | investigate-bytecode-cache | done |
+   | validate-and-clean | done |
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 57s</sub>
+
+### ✅ `bash`
+
+**Inspect final patch**
+
+$ git --no-pager status --short && echo '---DIFF---' && git --no-pager diff
+
+<details>
+<summary>45 lines</summary>
+
+```diff
+M src/jinja2/bccache.py
+?? final_prompt.txt
+---DIFF---
+diff --git a/src/jinja2/bccache.py b/src/jinja2/bccache.py
+index 9a36004..d76e530 100644
+--- a/src/jinja2/bccache.py
++++ b/src/jinja2/bccache.py
+@@ -410,10 +410,6 @@ class MemcachedBytecodeCache(BytecodeCache):
+     This bytecode cache does not support clearing of used items in the cache.
+     The clear method is a no-operation function.
+ 
+-    .. versionchanged:: 3.2
+-       The default prefix now includes the bytecode format version to
+-       automatically invalidate cached entries when the format changes.
+-
+     .. versionadded:: 2.7
+        Added support for ignoring memcache errors through the
+        `ignore_memcache_errors` parameter.
+@@ -432,19 +428,9 @@ class MemcachedBytecodeCache(BytecodeCache):
+         self.timeout = timeout
+         self.ignore_memcache_errors = ignore_memcache_errors
+ 
+-    @property
+-    def _effective_prefix(self) -> str:
+-        """Return the key prefix with the bytecode version appended.
+-
+-        This ensures that cached bytecode from a different format version
+-        is never loaded, even if the underlying cache store is shared
+-        across Jinja2 upgrades.
+-        """
+-        return f"{self.prefix}v{bc_version}/"
+-
+     def load_bytecode(self, bucket: Bucket) -> None:
+         try:
+-            code = self.client.get(self._effective_prefix + bucket.key)
++            code = self.client.get(self.prefix + bucket.key)
+         except Exception:
+             if not self.ignore_memcache_errors:
+                 raise
+@@ -453,7 +439,7 @@ class MemcachedBytecodeCache(BytecodeCache):
+                 bucket.bytecode_from_string(code)
+ 
+     def dump_bytecode(self, bucket: Bucket) -> None:
+-        key = self._effective_prefix + bucket.key
++        key = self.prefix + bucket.key
+         value = bucket.bytecode_to_string()
+ 
+         try:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 4s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/jinja2/bccache.py`: `MemcachedBytecodeCache` now respects the configured `prefix` verbatim again instead of injecting `v6/` into the key path.
+
+That restores the expected key format like `jinja2/bytecode/\<hash\>` and `myapp/tpl/\<hash\>`, which brings existing memcached-based bytecode caching behavior back in line with prior Jinja2 releases.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
